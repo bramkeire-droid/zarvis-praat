@@ -37,10 +37,12 @@ export function verstaan(tekst, logprobs) {
 
 export const GESTOPT = 'Gestopt. Een vraag die al verstuurd is, zoekt de server nog af en die kost wel.';
 
+const VULWOORDEN = ['zarvis', 'jarvis', 'nu', 'maar', 'ok', 'oke', 'oké', 'okay', 'he', 'hé', 'hey', 'nee', 'ja', 'even', 'eens', 'alsjeblieft'];
+
 /** Is de hele zin een stopwoord ("Zarvis, stop.")? Een vraag met "stopcontact" of "stopt" is dat niet. */
 export function isStopwoord(tekst) {
-  const t = String(tekst ?? '').toLowerCase().replace(/[^\p{L}]+/gu, ' ').replace(/\bzarvis\b/g, ' ').replace(/ +/g, ' ').trim();
-  return /^(stop|stil|zwijg|stop maar)$/.test(t);
+  const t = (String(tekst ?? '').toLowerCase().match(/\p{L}+/gu) ?? []).filter((w) => !VULWOORDEN.includes(w)).join(' ');
+  return /^((stop|stil|zwijg|houd? op)( |$))+$/.test(t);
 }
 
 /** kern-hoofd onthoudt niets en neemt hoogstens 2000 tekens: de vorige vraag en het antwoord gaan ingekort mee. */
